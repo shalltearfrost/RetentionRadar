@@ -84,6 +84,7 @@ public final class RetentionRadarApp {
         }
 
         switch (arguments[0]) {
+            case "--gui" -> RetentionRadarGui.launch();
             case "--verify" -> runVerification();
             case "--quadratic" -> runQuadraticDemo();
             case "--compare" -> runQuadraticComparison();
@@ -100,7 +101,7 @@ public final class RetentionRadarApp {
     }
 
     private static String usage() {
-        return "Use --verify, --quadratic, --compare, --synthetic, --real [CSV path], or no argument.";
+        return "Use --gui, --verify, --quadratic, --compare, --synthetic, --real [CSV path], or no argument.";
     }
 
     private static void printHeader() {

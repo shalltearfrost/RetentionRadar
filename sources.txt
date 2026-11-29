@@ -12,10 +12,16 @@ src/auk/sdt202/team4/data/Standardizer.java
 src/auk/sdt202/team4/app/Evaluation.java
 src/auk/sdt202/team4/app/DecisionCosts.java
 src/auk/sdt202/team4/app/QuadraticObjective.java
+src/auk/sdt202/team4/app/RankingPanel.java
+src/auk/sdt202/team4/app/ConvergencePanel.java
 src/auk/sdt202/team4/app/Watchlist.java
 src/auk/sdt202/team4/app/AsciiContour.java
 src/auk/sdt202/team4/app/RetentionRadarApp.java
+src/auk/sdt202/team4/app/RetentionRadarGui.java
+src/auk/sdt202/team4/app/MetricsPanel.java
 src/auk/sdt202/team4/app/ComparisonReport.java
+src/auk/sdt202/team4/app/ContourPanel.java
+src/auk/sdt202/team4/app/CostControlPanel.java
 src/auk/sdt202/team4/verify/EvaluationCheck.java
 src/auk/sdt202/team4/verify/SelfCheck.java
 src/auk/sdt202/team4/verify/ModelCheck.java
