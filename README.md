@@ -3,7 +3,7 @@
 **Uliana Matviienko · Andrii Moroz**  
 SDT 202: Design and Analysis of Data Structures and Algorithms
 
-Repository: [shalltearfrost/RetentionRadar](https://github.com/shalltearfrost/RetentionRadar). The repository is currently private; access must be arranged for the next contributor and instructor. Confirm any public-access requirement against the official brief.
+Repository: [shalltearfrost/RetentionRadar](https://github.com/shalltearfrost/RetentionRadar). Public repository access was confirmed on 30 November 2026.
 
 An English Java 17 educational project implementing classical batch gradient descent and Nesterov acceleration, with a reproducible logistic-regression application on synthetic and UCI student records. Gradient descent is the central topic. The real-data task is eventual dropout versus graduation using information available by the end of the first semester.
 
@@ -22,6 +22,8 @@ For the source reading order, mathematical symbols and application workflow, see
 - ASCII contours on a known quadratic and projected logistic coefficient trajectories.
 - Top-25 held-out record ranking and an illustrative error-cost threshold that changes without retraining.
 - English interactive menu and 58 dependency-free verification checks.
+- Swing GUI with cohort loading, both training methods, comparison, held-out tables and cost controls. Training and contour preparation run in background workers.
+- 21 additional headless GUI checks covering the real buttons, state resets, read-only tables, costs and cached contours.
 
 This prototype is ready to study and continue. Final report formatting, official templates, human-authored comments/header, presentation screenshots/slides, repository-access confirmation and contribution evidence remain pending.
 
@@ -32,7 +34,7 @@ This prototype is ready to study and continue. Final report formatting, official
 3. Set the working directory to the project root.
 4. Run `auk.sdt202.team4.app.RetentionRadarApp`; no arguments opens the menu.
 
-Program arguments: `--verify`, `--quadratic`, `--compare`, `--synthetic`, or `--real`. You can also use `--real "path/to/another.csv"` with the required schema.
+Program arguments: `--gui`, `--verify-gui`, `--verify`, `--quadratic`, `--compare`, `--synthetic`, or `--real`. You can also use `--real "path/to/another.csv"` with the required schema.
 
 No Maven, Gradle or external Java libraries are needed. Both datasets and checks run offline once a JDK is available.
 
@@ -42,6 +44,8 @@ With JDK 17 or later selected through `JAVA_HOME` or `PATH`:
 
 ```powershell
 .\run.ps1 -Verify
+.\run.ps1 -VerifyGui
+.\run.ps1 -Gui
 .\run.ps1 -Real
 .\run.ps1 -Synthetic
 .\run.ps1 -Compare
@@ -68,6 +72,22 @@ Build only with `.\build.ps1`. Scripts use `--release 17`, resolve the bundled C
 The menu starts with the reproducible synthetic cohort. Choose 1 to load the bundled UCI extract, 3/4 to train a method, 5 to compare both and evaluate held-out records, 6 to display scores, 7 to change illustrative costs, 8 for the quadratic comparison, or 9 for verification. Changing cohorts clears the latest fitted model.
 
 The default score threshold is 0.5. Increasing the missed-positive error cost lowers the threshold; model coefficients do not change. Costs are demonstration assumptions, not evidence of intervention effectiveness.
+
+## Graphical workflow
+
+Launch with `--gui` or `.\run.ps1 -Gui`. The initial quadratic example demonstrates the two visualization panels. Load the UCI or synthetic cohort, then train one method or select **Compare both**. Metrics use held-out records at the fixed evaluation threshold 0.5; the ranking uses the applied cost threshold. Loading another cohort clears previous results.
+
+In **Costs**, enter positive finite values and press **Apply**. Costs 9 and 1 give threshold 0.1; on the recorded UCI split, eligible records increase from 232 to 558 without changing weights or fixed-threshold metrics. Invalid input shows an inline error and preserves the last valid threshold.
+
+Loading, training, verification and contour sampling use background workers. Controls are disabled while a task runs and restored when it finishes. Single-method training plots one genuine trace. Multi-dimensional cohort contours are explicitly labelled coefficient projections with other weights fixed at the selected final model.
+
+Run GUI checks without opening any window:
+
+```powershell
+java '-Djava.awt.headless=true' -cp build/classes auk.sdt202.team4.app.RetentionRadarApp --verify-gui
+```
+
+See [Andrii's GUI completion notes](docs/gui-completion-andrii.md) and [offscreen preview evidence](docs/evidence/gui/README.md). The existing report and initial slides can be updated using the completed GUI and these recorded results during final submission preparation.
 
 ## Results from the recorded run
 

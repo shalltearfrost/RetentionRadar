@@ -16,6 +16,7 @@ import auk.sdt202.team4.optimization.StopReason;
 import auk.sdt202.team4.verify.AccelerationCheck;
 import auk.sdt202.team4.verify.DataCheck;
 import auk.sdt202.team4.verify.EvaluationCheck;
+import auk.sdt202.team4.verify.GuiCheck;
 import auk.sdt202.team4.verify.ModelCheck;
 import auk.sdt202.team4.verify.SelfCheck;
 import java.io.IOException;
@@ -31,7 +32,7 @@ public final class RetentionRadarApp {
     public static final String MEMBERS = "Uliana Matviienko; Andrii Moroz";
     public static final String TOPIC = "Gradient descent algorithm";
 
-    private static final Path DEFAULT_CSV = Path.of("data", "students-first-semester.csv");
+    static final Path DEFAULT_CSV = Path.of("data", "students-first-semester.csv");
     private static final long DATA_SEED = 202604L;
     private static final int SYNTHETIC_RECORD_COUNT = 600;
     private static final double TEST_FRACTION = 0.2;
@@ -39,10 +40,10 @@ public final class RetentionRadarApp {
     private static final double GRADIENT_TOLERANCE = 1e-6;
     private static final int MAXIMUM_TRAINING_UPDATES = 50_000;
     private static final int TRAINING_HISTORY_STRIDE = 25;
-    private static final double EVALUATION_THRESHOLD = 0.5;
+    static final double EVALUATION_THRESHOLD = 0.5;
     private static final int RANKING_LIMIT = 25;
 
-    private record TrainingSession(
+    static record TrainingSession(
             String name,
             Cohort trainingCohort,
             Cohort testCohort,
@@ -85,6 +86,11 @@ public final class RetentionRadarApp {
 
         switch (arguments[0]) {
             case "--gui" -> RetentionRadarGui.launch();
+            case "--verify-gui" -> {
+                runVerification();
+                GuiCheck.runAll();
+                GuiWorkflowCheck.runAll();
+            }
             case "--verify" -> runVerification();
             case "--quadratic" -> runQuadraticDemo();
             case "--compare" -> runQuadraticComparison();
@@ -101,7 +107,7 @@ public final class RetentionRadarApp {
     }
 
     private static String usage() {
-        return "Use --gui, --verify, --quadratic, --compare, --synthetic, --real [CSV path], or no argument.";
+        return "Use --gui, --verify-gui, --verify, --quadratic, --compare, --synthetic, --real [CSV path], or no argument.";
     }
 
     private static void printHeader() {
@@ -195,13 +201,13 @@ public final class RetentionRadarApp {
         return new DecisionCosts(missedPositiveCost, unnecessaryOutreachCost);
     }
 
-    private static TrainingSession createSyntheticSession() {
+    static TrainingSession createSyntheticSession() {
         System.out.println("\nSynthetic data: 600 fictional records, generation seed 202604.");
         Cohort cohort = SyntheticCohort.generate(SYNTHETIC_RECORD_COUNT, DATA_SEED);
         return prepareTrainingSession("Synthetic demonstration", cohort);
     }
 
-    private static TrainingSession createRealSession(Path csvPath) throws IOException {
+    static TrainingSession createRealSession(Path csvPath) throws IOException {
         LoadedCohort loadedCohort = StudentCsvLoader.load(csvPath);
         System.out.printf(Locale.ROOT,
                 "\nUCI source rows: %d; omitted Enrolled: %d; retained: %d%n",
@@ -278,7 +284,7 @@ public final class RetentionRadarApp {
         return new double[session.objective().dimension()];
     }
 
-    private static OptimizationResult trainClassicalModel(TrainingSession session) {
+    static OptimizationResult trainClassicalModel(TrainingSession session) {
         OptimizationResult result = GradientDescent.minimize(
                 session.objective(), initialWeights(session), session.optimizerConfig());
         printTrainingResult("Classical GD", result);
@@ -286,7 +292,7 @@ public final class RetentionRadarApp {
         return result;
     }
 
-    private static OptimizationResult trainAcceleratedModel(TrainingSession session) {
+    static OptimizationResult trainAcceleratedModel(TrainingSession session) {
         OptimizationResult result = NesterovGradientDescent.minimize(
                 session.objective(), initialWeights(session), session.optimizerConfig());
         printTrainingResult("Nesterov", result);
@@ -294,7 +300,7 @@ public final class RetentionRadarApp {
         return result;
     }
 
-    private static OptimizationResult compareCohortModels(
+    static OptimizationResult compareCohortModels(
             TrainingSession session, DecisionCosts decisionCosts) {
         ComparisonReport.Comparison comparison = ComparisonReport.compare(
                 session.objective(), initialWeights(session), session.optimizerConfig());
@@ -400,7 +406,7 @@ public final class RetentionRadarApp {
         System.out.println("Point / weights: " + Arrays.toString(result.point()));
     }
 
-    private static void runVerification() {
+    static void runVerification() {
         SelfCheck.runAll();
         ModelCheck.runAll();
         AccelerationCheck.runAll();

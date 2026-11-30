@@ -5,6 +5,8 @@ param(
     [switch]$Quadratic,
     [switch]$Compare,
     [switch]$Real,
+    [switch]$Gui,
+    [switch]$VerifyGui,
     [string]$DataPath
 )
 
@@ -15,6 +17,8 @@ $requestedModes = @(
     $Quadratic.IsPresent
     $Compare.IsPresent
     $Real.IsPresent
+    $Gui.IsPresent
+    $VerifyGui.IsPresent
 )
 
 $selectedModeCount = 0
@@ -45,7 +49,11 @@ if ($JavaHome) {
 $javaRuntimePath = (Resolve-Path -LiteralPath $javaRuntimePath -ErrorAction Stop).Path
 $programArguments = @()
 
-if ($Verify) {
+if ($Gui) {
+    $programArguments = @('--gui')
+} elseif ($VerifyGui) {
+    $programArguments = @('--verify-gui')
+} elseif ($Verify) {
     $programArguments = @('--verify')
 } elseif ($Synthetic) {
     $programArguments = @('--synthetic')

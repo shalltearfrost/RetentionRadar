@@ -1,8 +1,20 @@
 # Project validation and measured results
 
-Verified on 9 October 2026 using Eclipse Temurin JDK 17 and `--release 17`. All 24 Java source files compile without external Java libraries.
+The original 24-source console implementation was verified on 9 October 2026 using Eclipse Temurin JDK 17 and `--release 17`. The completed GUI brings the project to 33 Java sources, verified on 30 November 2026 without external Java libraries.
 
 ## Verification
+
+### GUI completion — 30 November 2026
+
+A fresh isolated build using `javac --release 17 -encoding UTF-8 -d <classes> @sources.txt` compiled all 33 sources. The committed source manifest matches the source tree exactly. Running with `-Djava.awt.headless=true` and `--verify-gui` passed the existing 58 core checks plus 11 GUI component/projection checks and 10 actual-button workflow checks. The workflow also exercises the GUI verification button, which repeats the core/component checks internally.
+
+Coverage includes loading both cohorts, single-method and comparison training, read-only tables, numerical ranking order, invalid-cost handling, stale-view resets, busy-state controls, fixed-threshold metrics and off-thread contour caching. Cached endpoint samples were checked explicitly so installing/repainting the contour makes no additional full-objective calls on the event-dispatch thread. The original 865/375 UCI update counts, confusion matrix and 232-to-558 eligibility change are preserved.
+
+All five tabs and the valid/invalid cost states were rendered from the actual Swing component hierarchy into offscreen images without a top-level window or desktop automation. Layout assertions verify full dataset/error labels and table-header bounds. These are offscreen renders, not native-window screenshots or a screen recording; OS-level focus and display scaling are outside this check. See [completion notes](gui-completion-andrii.md), [test transcript](evidence/gui/verification.txt) and [preview index](evidence/gui/README.md).
+
+`ContourPanel.java`, `ConvergencePanel.java`, the existing report and initial slides match the incoming teammate commit. The repository is public as verified on 30 November 2026.
+
+### Original core suite
 
 `RetentionRadarApp --verify` passes **58 checks**: 14 classical optimizer, 11 model/data-copy, 15 acceleration, 4 grouped data-pipeline, 12 evaluation and 2 cost-threshold checks. [Full transcript](evidence/verification-output.txt).
 
@@ -65,7 +77,7 @@ The recorded menu sequence loaded UCI, trained/compared both methods, then chang
 
 The real-data mode also ran with uk/UA JVM locale settings and retained decimal-point formatting and identical displayed results. PowerShell scripts establish the project working directory for relative data paths, use consistent JDK selection and write compiler argument files as UTF-8 without a BOM.
 
-The deliverable includes data attribution/provenance and IntelliJ descriptors. It excludes compiler files and generated build output. A newly packaged copy is checked by extraction/build in a directory with a space using Windows PowerShell 5.1. The initial portability check was an archive extraction test. The IntelliJ desktop UI was not opened during validation. The repository location is [shalltearfrost/RetentionRadar](https://github.com/shalltearfrost/RetentionRadar); it is currently private.
+The deliverable includes data attribution/provenance and IntelliJ descriptors. It excludes compiler files and generated build output. A newly packaged copy is checked by extraction/build in a directory with a space using Windows PowerShell 5.1. The initial portability check was an archive extraction test. The IntelliJ desktop UI was not opened during validation. The repository location is [shalltearfrost/RetentionRadar](https://github.com/shalltearfrost/RetentionRadar); it was private at the initial October upload and public when checked on 30 November 2026.
 
 ## GitHub clone verification
 

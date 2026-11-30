@@ -1,0 +1,242 @@
+RetentionRadar - gradient descent and Nesterov educational prototype
+SDT 202 - Design and Analysis of Data Structures and Algorithms
+Team 4 | Uliana Matviienko; Andrii Moroz
+Topic: Gradient descent algorithm
+Real-data task: eventual dropout versus graduation using first-semester information.
+Classical gradient descent self-check
+PASS: Known quadratic minimum
+PASS: Optimal start needs zero updates
+PASS: Iteration limit counts actual updates
+PASS: Convergence on the final allowed update
+PASS: All coordinates use the same gradient
+PASS: Nonfinite objective and gradient stop safely
+PASS: Overflowing update stops safely
+PASS: Finite loss magnitude guard
+PASS: History stride includes initial and final states
+PASS: History can be disabled
+PASS: Inputs and results do not share mutable arrays
+PASS: Invalid configuration and dimensions are rejected
+PASS: Objective exceptions remain visible
+PASS: Vector norm avoids premature square overflow
+All 14 checks passed.
+PASS: seeded synthetic cohort
+PASS: logistic gradient coordinate 0
+PASS: logistic gradient coordinate 1
+PASS: logistic gradient coordinate 2
+PASS: logistic gradient coordinate 3
+PASS: stable loss at extreme logits
+PASS: stable sigmoid at extreme logits
+PASS: synthetic logistic training converges
+PASS: unregularized bias base-rate identity
+PASS: objective owns a copy of its input data
+PASS: cohort accessors protect stored data
+Model checks passed.
+Nesterov accelerated gradient descent self-check
+PASS: Nesterov reaches a known quadratic minimum
+PASS: Nesterov preserves an optimal start
+PASS: Nesterov reports actual updates and the final stop
+PASS: Nesterov uses the gradient at lookahead
+PASS: Momentum uses floating-point division
+PASS: Acceleration differs from classical GD
+PASS: Quadratic iterates satisfy the convex convergence bound
+PASS: Finite objective increases remain allowed
+PASS: Nesterov handles nonfinite ordinary and lookahead states
+PASS: Nesterov handles overflowing updates and lookahead
+PASS: Nesterov uses the finite magnitude guard
+PASS: Nesterov records ordinary iterates with the requested stride
+PASS: Nesterov preserves input and result copies
+PASS: Nesterov rejects invalid inputs
+PASS: Nesterov propagates objective failures
+All 15 acceleration checks passed.
+PASS: CSV BOM, quoted fields, schema and outcome filtering
+PASS: CSV rejects invalid schema, malformed fields and bad data
+PASS: Stratified split is deterministic, disjoint and complete
+PASS: Standardization fits training rows and protects the bias and copies
+All 4 data checks passed.
+Evaluation self-check
+PASS: Threshold confusion matrix and summary metrics
+PASS: Unpenalized log-loss and Brier score
+PASS: Perfect AUC ranking
+PASS: Reversed AUC ranking
+PASS: AUC gives equal scores half credit
+PASS: Mixed AUC ties match pairwise counting
+PASS: Prediction includes the threshold boundary
+PASS: No predicted positives has undefined precision
+PASS: Single-class evaluation has undefined AUC
+PASS: Extreme logits retain finite unpenalized loss and ordering
+PASS: Evaluation leaves input arrays unchanged
+PASS: Invalid evaluation inputs are rejected
+All 12 evaluation checks passed.
+PASS: cost threshold identity and direction
+PASS: cost threshold handles large finite values
+All project checks passed.
+Headless-safe GUI component checks
+PASS: Metrics table shows held-out values and is read-only
+PASS: Metrics replace old rows, show N/A, and clear
+PASS: Ranking sorts exact scores and identifier ties, keeping top 25
+PASS: Ranking validates records and replaces or clears old rows
+PASS: Valid cost Apply calls its host on the EDT
+PASS: Invalid costs preserve the applied threshold and skip callbacks
+PASS: Cost controls disable and re-enable together
+PASS: Contour grid is prepared off EDT and reused during display
+PASS: Contour slice fixes other weights and projects true coordinates
+PASS: Two-dimensional contour preserves objective values and gradients
+PASS: Contour rejects empty or divergent optimizer histories
+All 11 GUI checks passed.
+Headless-safe GUI workflow checks
+
+Synthetic data: 600 fictional records, generation seed 202604.
+Stratified split: training=480; test=120; split seed=202604
+Training positive-label rate=0.3000; held-out rate=0.3000
+Standardization fitted only on training rows; bias remains one.
+Slope lambda=0.010; conservative smoothness bound B=1.01000000; alpha=0.99009901
+Classical GD: CONVERGED; updates=64; objective=0.587233792449; gradient norm=9.57090384186e-07
+Point / weights: [-0.8909788741482404, -0.30794318318008457, 0.30596709250023835, -0.1788025136746603]
+Classical GD: n=120; accuracy=0.71667; precision=1.00000; recall=0.05556; F1=0.10526; AUC=0.67758
+  TP=2 FP=0 TN=84 FN=34; unpenalized log-loss=0.57089; Brier=0.19360
+Nesterov: CONVERGED; updates=53; objective=0.587233792448; gradient norm=8.13630243613e-07
+Point / weights: [-0.8909788997284838, -0.3079449320895033, 0.30596860301744083, -0.17880324076430074]
+Nesterov: n=120; accuracy=0.71667; precision=1.00000; recall=0.05556; F1=0.10526; AUC=0.67758
+  TP=2 FP=0 TN=84 FN=34; unpenalized log-loss=0.57089; Brier=0.19360
+
+UCI source rows: 4424; omitted Enrolled: 794; retained: 3630
+Academic features are end-of-first-semester measurements; second-semester variables are excluded.
+Resolved Dropout/Graduate outcomes only: probabilities are conditional on this selected cohort.
+Stratified split: training=2904; test=726; split seed=202604
+Training positive-label rate=0.3915; held-out rate=0.3912
+Standardization fitted only on training rows; bias remains one.
+Slope lambda=0.010; conservative smoothness bound B=2.01000000; alpha=0.49751244
+Classical GD: CONVERGED; updates=865; objective=0.358682940772; gradient norm=9.96936281060e-07
+Point / weights: [-0.3582592726980116, -0.15811661586028267, 0.27946054592920344, -0.836052268671131, -0.420626909866722, 1.0458571085148736, -1.9429967186564108, -0.4414991835297515]
+Classical GD: n=726; accuracy=0.88430; precision=0.93103; recall=0.76056; F1=0.83721; AUC=0.91960
+  TP=216 FP=16 TN=426 FN=68; unpenalized log-loss=0.31814; Brier=0.09443
+Nesterov: CONVERGED; updates=375; objective=0.358682940754; gradient norm=4.46315073937e-07
+Point / weights: [-0.3582597292848554, -0.15811487318049142, 0.2794600855641046, -0.8360511884331547, -0.4206257259875315, 1.0458733622853336, -1.9430284556297142, -0.4414840181078147]
+Nesterov: n=726; accuracy=0.88430; precision=0.93103; recall=0.76056; F1=0.83721; AUC=0.91960
+  TP=216 FP=16 TN=426 FN=68; unpenalized log-loss=0.31814; Brier=0.09443
+PASS: Shared GUI driver preserves synthetic and real training results
+PASS: GUI requires a loaded cohort before training
+
+Synthetic data: 600 fictional records, generation seed 202604.
+Stratified split: training=480; test=120; split seed=202604
+Training positive-label rate=0.3000; held-out rate=0.3000
+Standardization fitted only on training rows; bias remains one.
+Slope lambda=0.010; conservative smoothness bound B=1.01000000; alpha=0.99009901
+Classical GD: CONVERGED; updates=64; objective=0.587233792449; gradient norm=9.57090384186e-07
+Point / weights: [-0.8909788741482404, -0.30794318318008457, 0.30596709250023835, -0.1788025136746603]
+Classical GD: n=120; accuracy=0.71667; precision=1.00000; recall=0.05556; F1=0.10526; AUC=0.67758
+  TP=2 FP=0 TN=84 FN=34; unpenalized log-loss=0.57089; Brier=0.19360
+Nesterov: CONVERGED; updates=53; objective=0.587233792448; gradient norm=8.13630243613e-07
+Point / weights: [-0.8909788997284838, -0.3079449320895033, 0.30596860301744083, -0.17880324076430074]
+Nesterov: n=120; accuracy=0.71667; precision=1.00000; recall=0.05556; F1=0.10526; AUC=0.67758
+  TP=2 FP=0 TN=84 FN=34; unpenalized log-loss=0.57089; Brier=0.19360
+PASS: GUI loads synthetic data and trains each optimizer
+
+UCI source rows: 4424; omitted Enrolled: 794; retained: 3630
+Academic features are end-of-first-semester measurements; second-semester variables are excluded.
+Resolved Dropout/Graduate outcomes only: probabilities are conditional on this selected cohort.
+Stratified split: training=2904; test=726; split seed=202604
+Training positive-label rate=0.3915; held-out rate=0.3912
+Standardization fitted only on training rows; bias remains one.
+Slope lambda=0.010; conservative smoothness bound B=2.01000000; alpha=0.49751244
+PASS: Loading another cohort clears stale model views
+
+Same objective/start/step: alpha=0.49751244; gradient tolerance=1.0e-06; update cap=50000
+Method         Stop              Updates       Objective  Gradient norm    f calls grad calls
+Classical GD   CONVERGED             865     0.358682941     9.9694e-07        866        866
+Nesterov       CONVERGED             375     0.358682941     4.4632e-07        749        749
+Stopping and history use ordinary iterates; Nesterov also evaluates look-ahead gradients.
+Update counts alone are not equal computational work; no universal measured speedup is claimed.
+Stored objective samples (dash means no sample at that update):
+  update      0: GD=0.693147181; Nesterov=0.693147181
+  update     25: GD=0.384176776; Nesterov=0.360562152
+  update     50: GD=0.370421238; Nesterov=0.358953501
+  update    100: GD=0.361779112; Nesterov=0.358697322
+  update    200: GD=0.358930672; Nesterov=0.358683100
+PASS: GUI comparison displays the real held-out metrics and counts
+PASS: Cost Apply changes eligibility without changing metrics or scores
+PASS: Invalid GUI costs preserve the last usable result
+PASS: Show ranking uses the current held-out model
+PASS: Quadratic example clears student prediction views
+Classical gradient descent self-check
+PASS: Known quadratic minimum
+PASS: Optimal start needs zero updates
+PASS: Iteration limit counts actual updates
+PASS: Convergence on the final allowed update
+PASS: All coordinates use the same gradient
+PASS: Nonfinite objective and gradient stop safely
+PASS: Overflowing update stops safely
+PASS: Finite loss magnitude guard
+PASS: History stride includes initial and final states
+PASS: History can be disabled
+PASS: Inputs and results do not share mutable arrays
+PASS: Invalid configuration and dimensions are rejected
+PASS: Objective exceptions remain visible
+PASS: Vector norm avoids premature square overflow
+All 14 checks passed.
+PASS: seeded synthetic cohort
+PASS: logistic gradient coordinate 0
+PASS: logistic gradient coordinate 1
+PASS: logistic gradient coordinate 2
+PASS: logistic gradient coordinate 3
+PASS: stable loss at extreme logits
+PASS: stable sigmoid at extreme logits
+PASS: synthetic logistic training converges
+PASS: unregularized bias base-rate identity
+PASS: objective owns a copy of its input data
+PASS: cohort accessors protect stored data
+Model checks passed.
+Nesterov accelerated gradient descent self-check
+PASS: Nesterov reaches a known quadratic minimum
+PASS: Nesterov preserves an optimal start
+PASS: Nesterov reports actual updates and the final stop
+PASS: Nesterov uses the gradient at lookahead
+PASS: Momentum uses floating-point division
+PASS: Acceleration differs from classical GD
+PASS: Quadratic iterates satisfy the convex convergence bound
+PASS: Finite objective increases remain allowed
+PASS: Nesterov handles nonfinite ordinary and lookahead states
+PASS: Nesterov handles overflowing updates and lookahead
+PASS: Nesterov uses the finite magnitude guard
+PASS: Nesterov records ordinary iterates with the requested stride
+PASS: Nesterov preserves input and result copies
+PASS: Nesterov rejects invalid inputs
+PASS: Nesterov propagates objective failures
+All 15 acceleration checks passed.
+PASS: CSV BOM, quoted fields, schema and outcome filtering
+PASS: CSV rejects invalid schema, malformed fields and bad data
+PASS: Stratified split is deterministic, disjoint and complete
+PASS: Standardization fits training rows and protects the bias and copies
+All 4 data checks passed.
+Evaluation self-check
+PASS: Threshold confusion matrix and summary metrics
+PASS: Unpenalized log-loss and Brier score
+PASS: Perfect AUC ranking
+PASS: Reversed AUC ranking
+PASS: AUC gives equal scores half credit
+PASS: Mixed AUC ties match pairwise counting
+PASS: Prediction includes the threshold boundary
+PASS: No predicted positives has undefined precision
+PASS: Single-class evaluation has undefined AUC
+PASS: Extreme logits retain finite unpenalized loss and ordering
+PASS: Evaluation leaves input arrays unchanged
+PASS: Invalid evaluation inputs are rejected
+All 12 evaluation checks passed.
+PASS: cost threshold identity and direction
+PASS: cost threshold handles large finite values
+All project checks passed.
+Headless-safe GUI component checks
+PASS: Metrics table shows held-out values and is read-only
+PASS: Metrics replace old rows, show N/A, and clear
+PASS: Ranking sorts exact scores and identifier ties, keeping top 25
+PASS: Ranking validates records and replaces or clears old rows
+PASS: Valid cost Apply calls its host on the EDT
+PASS: Invalid costs preserve the applied threshold and skip callbacks
+PASS: Cost controls disable and re-enable together
+PASS: Contour grid is prepared off EDT and reused during display
+PASS: Contour slice fixes other weights and projects true coordinates
+PASS: Two-dimensional contour preserves objective values and gradients
+PASS: Contour rejects empty or divergent optimizer histories
+All 11 GUI checks passed.
+PASS: GUI verification runs in a worker and restores controls
+All 10 GUI workflow checks passed.

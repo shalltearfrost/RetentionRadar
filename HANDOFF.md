@@ -2,9 +2,9 @@
 
 **Team 4: Uliana Matviienko and Andrii Moroz**  
 **Topic: Gradient descent algorithm**  
-Updated on 9 October 2026. All project-facing text is in English.
+Updated on 30 November 2026. All project-facing text is in English.
 
-Repository: [shalltearfrost/RetentionRadar](https://github.com/shalltearfrost/RetentionRadar). It is currently private. Arrange access for the next contributor; confirm the instructor's repository visibility requirement before final submission.
+Repository: [shalltearfrost/RetentionRadar](https://github.com/shalltearfrost/RetentionRadar). It is public as verified on 30 November 2026.
 
 With repository access, clone it using:
 
@@ -17,10 +17,12 @@ cd RetentionRadar
 
 1. Select JDK 17 in IntelliJ and set the working directory to the project root.
 2. Run `RetentionRadarApp --verify`: 58 checks should pass.
+   Run `--verify-gui` for the core suite plus 11 GUI component and 10 workflow checks. Add `-Djava.awt.headless=true` as a JVM option to run without windows.
 3. Run `--compare` to see GD/Nesterov on a known quadratic, then `--real` for the complete UCI pipeline.
 4. Read `docs/algorithm-notes.md`, `docs/requirements-review.md`, `docs/validation.md` and `data/DATA-SOURCE.md`.
    Use `docs/code-guide.md` to follow the source in a suggested reading order.
 5. Use the source proposal in `docs/source/` as background together with the corrections in the review.
+6. Run `--gui` for the completed graphical workflow. Read `docs/gui-completion-andrii.md` for the handout checklist and background-verification evidence.
 
 ## Completed and checked
 
@@ -31,6 +33,8 @@ Nesterov uses a look-ahead gradient with floating-point momentum. Extra evaluati
 The stable logistic objective, seeded fictional cohort, strict CSV loader, stratified split, train-only standardizer, held-out evaluation, ranking, cost threshold and contours are implemented. The dataset extract preserves all 4,424 source records and selected values; the loader removes 794 Enrolled outcomes, leaving 3,630 resolved records.
 
 On the recorded UCI split, train=2,904 and test=726. GD took 865 updates / 866 gradient calls; Nesterov took 375 / 749. Held-out confusion counts at 0.5 are TP=216, FP=16, TN=426, FN=68 for both methods. These are this implementation's actual measurements, not the proposal's benchmarks.
+
+The GUI half described in `docs/gui-handout-andrii.md` is implemented: cohort loading, both training buttons, comparison, verification, read-only Metrics/Ranking tables and cost Apply. Uliana's `ContourPanel.java` and `ConvergencePanel.java` are reused unchanged. Exact cached contour values are prepared off the event-dispatch thread, while all displayed state is installed on that thread. Offscreen previews and the background test transcript are in `docs/evidence/gui/`.
 
 ## Remaining work, in priority order
 
