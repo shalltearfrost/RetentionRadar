@@ -36,21 +36,44 @@ This prototype is ready to study and continue. Final report formatting, official
 
 Program arguments: `--gui`, `--verify-gui`, `--verify`, `--quadratic`, `--compare`, `--synthetic`, or `--real`. You can also use `--real "path/to/another.csv"` with the required schema.
 
-No Maven, Gradle or external Java libraries are needed. Both datasets and checks run offline once a JDK is available.
+The console and Swing debug tools require only a JDK. Advisor View also requires the JavaFX SDK.
 
 ## Run in PowerShell
 
 With JDK 17 or later selected through `JAVA_HOME` or `PATH`:
 
+For Advisor View, download the [JavaFX 17 SDK](https://openjfx.io/openjfx-docs/)
+for your Windows architecture and extract it. Point `JAVAFX_HOME` at the SDK
+directory containing `lib`, or pass that directory as `-JavaFxHome`.
+
+```powershell
+.\run.ps1 -JavaHome 'C:\path\to\jdk-17' -JavaFxHome 'C:\path\to\javafx-sdk-17'
+```
+
+Advisor View starts with the bundled UCI demo with fictional names and lists held-out records at
+or above a 50% estimated dropout risk. Selecting a record shows up to two
+model factors. Scores are conditional on the demo cohort and support human
+review. Use **Files → Load Dataset…** or the matching action in **Debug Mode**
+to select a compatible CSV. The optional `Student Name` column adds names
+beside record IDs without using names as model inputs. The original UCI CSV
+is anonymous. The separate `data/students-demo-with-names.csv` adds randomly
+assigned fictional labels with no link to the original students.
+**Recalculate** refits the current dataset.
+Search accepts a name or ID. The list can be filtered at 50%, 75%, or 90%
+estimated risk and sorted by risk or name. Canceling or rejecting a CSV
+retains the previous results.
+
+Other launch modes are available without JavaFX:
+
 ```powershell
 .\run.ps1 -Verify
 .\run.ps1 -VerifyGui
-.\run.ps1 -Gui
+.\run.ps1 -Debug
 .\run.ps1 -Real
 .\run.ps1 -Synthetic
 .\run.ps1 -Compare
 .\run.ps1 -Quadratic
-.\run.ps1
+.\run.ps1 -Console
 ```
 
 To choose a JDK explicitly:
@@ -75,7 +98,12 @@ The default score threshold is 0.5. Increasing the missed-positive error cost lo
 
 ## Graphical workflow
 
-Launch with `--gui` or `.\run.ps1 -Gui`. The initial quadratic example demonstrates the two visualization panels. Load the UCI or synthetic cohort, then train one method or select **Compare both**. Metrics use held-out records at the fixed evaluation threshold 0.5; the ranking uses the applied cost threshold. Loading another cohort clears previous results.
+Open **Tools → Debug Mode** from Advisor View or launch Swing directly with
+`--gui` or `.\run.ps1 -Debug`. In a standalone debug window the initial quadratic
+example demonstrates the two visualization panels. Load the UCI or synthetic
+cohort, then train one method or select **Compare both**. Metrics use held-out
+records at the fixed evaluation threshold 0.5. Debug ranking uses the applied
+cost threshold. Loading another cohort clears previous results.
 
 In **Costs**, enter positive finite values and press **Apply**. Costs 9 and 1 give threshold 0.1; on the recorded UCI split, eligible records increase from 232 to 558 without changing weights or fixed-threshold metrics. Invalid input shows an inline error and preserves the last valid threshold.
 

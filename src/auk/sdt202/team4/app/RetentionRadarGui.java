@@ -26,6 +26,8 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
@@ -57,6 +59,9 @@ public final class RetentionRadarGui {
     private OptimizationResult latestResult;
     private String latestMethod = "";
     private boolean busy;
+    private JFrame frame;
+    private TrainingSession pendingExternalSession;
+    private Consumer<TrainingSession> cohortChanged = cohort -> {};
 
     private record TrainingView(String method, OptimizationResult result, Evaluation.Metrics metrics) {
     }
@@ -117,6 +122,7 @@ public final class RetentionRadarGui {
 
         addAction(controls, "Load UCI cohort", this::loadUciCohort);
         addAction(controls, "Load synthetic cohort", this::loadSyntheticCohort);
+        addAction(controls, "Load Dataset…", this::chooseDataset);
         controls.add(Box.createVerticalStrut(12));
         trainClassicalButton = addAction(controls, "Train classical GD", this::trainClassical);
         trainNesterovButton = addAction(controls, "Train Nesterov", this::trainNesterov);
@@ -163,16 +169,48 @@ public final class RetentionRadarGui {
     private void loadUciCohort() {
         runBackgroundTask("Loading the bundled UCI cohort...",
                 () -> RetentionRadarApp.createRealSession(RetentionRadarApp.DEFAULT_CSV),
-                this::installSession);
+                this::publishSession);
     }
 
     private void loadSyntheticCohort() {
         runBackgroundTask("Loading the synthetic cohort...",
                 RetentionRadarApp::createSyntheticSession,
-                this::installSession);
+                this::publishSession);
     }
 
-    private void installSession(TrainingSession loadedSession) {
+    private void chooseDataset() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Load Dataset");
+        chooser.setFileFilter(new FileNameExtensionFilter("CSV datasets", "csv"));
+        if (chooser.showOpenDialog(frame) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        loadDataset(chooser.getSelectedFile().toPath());
+    }
+
+    void loadDataset(java.nio.file.Path path) {
+        runBackgroundTask("Loading " + path.getFileName() + "...",
+                () -> RetentionRadarApp.createRealSession(path), this::publishSession);
+    }
+
+    private void publishSession(TrainingSession loadedSession) {
+        if (pendingExternalSession != null) {
+            return;
+        }
+        installSession(loadedSession);
+        cohortChanged.accept(loadedSession);
+    }
+
+    void syncSession(TrainingSession loadedSession) {
+        if (busy) {
+            pendingExternalSession = loadedSession;
+        } else if (session != loadedSession) {
+            installSession(loadedSession);
+            updateActionAvailability();
+        }
+    }
+
+    void installSession(TrainingSession loadedSession) {
         session = loadedSession;
         clearModelViews();
         datasetLabel.setText(String.format(Locale.ROOT,
@@ -491,6 +529,11 @@ public final class RetentionRadarGui {
                     setStatus("Could not display results: " + failureMessage(exception), true);
                 } finally {
                     busy = false;
+                    if (pendingExternalSession != null) {
+                        TrainingSession nextSession = pendingExternalSession;
+                        pendingExternalSession = null;
+                        syncSession(nextSession);
+                    }
                     updateActionAvailability();
                 }
             }
@@ -505,18 +548,25 @@ public final class RetentionRadarGui {
         return failure.getMessage();
     }
 
-    private void buildAndShow() {
-        JFrame frame = new JFrame("RetentionRadar - gradient descent GUI");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    JFrame buildWindow(int closeOperation) {
+        frame = new JFrame("RetentionRadar — Debug Mode");
+        frame.setDefaultCloseOperation(closeOperation);
         frame.setContentPane(buildContent());
         frame.setSize(1180, 760);
         frame.setMinimumSize(new Dimension(900, 600));
         frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
-        runQuadraticComparison();
+        if (session == null) {
+            runQuadraticComparison();
+        }
+        return frame;
+    }
+
+    void onCohortChanged(Consumer<TrainingSession> listener) {
+        cohortChanged = listener;
     }
 
     public static void launch() {
-        SwingUtilities.invokeLater(() -> new RetentionRadarGui().buildAndShow());
+        SwingUtilities.invokeLater(() ->
+                new RetentionRadarGui().buildWindow(JFrame.DISPOSE_ON_CLOSE).setVisible(true));
     }
 }

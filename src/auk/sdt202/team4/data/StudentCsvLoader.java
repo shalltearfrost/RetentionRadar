@@ -51,6 +51,8 @@ public final class StudentCsvLoader {
         List<double[]> features = new ArrayList<>();
         List<Integer> labels = new ArrayList<>();
         List<String> identifiers = new ArrayList<>();
+        Map<String, String> studentNames = new HashMap<>();
+        Integer nameColumn = columns.get("Student Name");
         int omittedEnrolled = 0;
         for (int rowIndex = 1; rowIndex < records.size(); rowIndex++) {
             List<String> row = records.get(rowIndex);
@@ -65,13 +67,17 @@ public final class StudentCsvLoader {
             }
             features.add(featureRow);
             labels.add(label);
-            identifiers.add(String.format(Locale.ROOT, "UCI-row%04d", rowIndex));
+            String identifier = String.format(Locale.ROOT, "UCI-row%04d", rowIndex);
+            identifiers.add(identifier);
+            if (nameColumn != null && !row.get(nameColumn).isBlank()) {
+                studentNames.put(identifier, row.get(nameColumn).strip());
+            }
         }
         if (features.size() < 2) {
             throw new IllegalArgumentException("CSV must contain at least two Dropout or Graduate rows.");
         }
         Cohort cohort = createCohort(features, labels, identifiers);
-        return new LoadedCohort(cohort, records.size() - 1, omittedEnrolled);
+        return new LoadedCohort(cohort, records.size() - 1, omittedEnrolled, Map.copyOf(studentNames));
     }
 
     private static Map<String, Integer> indexHeaderColumns(List<String> header) {
@@ -216,7 +222,8 @@ public final class StudentCsvLoader {
         return records;
     }
 
-    public record LoadedCohort(Cohort cohort, int sourceRows, int omittedEnrolled) {
+    public record LoadedCohort(Cohort cohort, int sourceRows, int omittedEnrolled,
+            Map<String, String> studentNames) {
         public LoadedCohort {
             if (cohort == null || sourceRows < 2 || omittedEnrolled < 0
                     || sourceRows - omittedEnrolled != cohort.labels().length) {

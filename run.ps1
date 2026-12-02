@@ -1,5 +1,8 @@
 param(
     [string]$JavaHome,
+    [string]$JavaFxHome = $env:JAVAFX_HOME,
+    [switch]$Console,
+    [switch]$Debug,
     [switch]$Verify,
     [switch]$Synthetic,
     [switch]$Quadratic,
@@ -19,6 +22,8 @@ $requestedModes = @(
     $Real.IsPresent
     $Gui.IsPresent
     $VerifyGui.IsPresent
+    $Console.IsPresent
+    $Debug.IsPresent
 )
 
 $selectedModeCount = 0
@@ -48,8 +53,9 @@ if ($JavaHome) {
 
 $javaRuntimePath = (Resolve-Path -LiteralPath $javaRuntimePath -ErrorAction Stop).Path
 $programArguments = @()
+$launchAdvisor = $Gui -or $selectedModeCount -eq 0
 
-if ($Gui) {
+if ($Debug) {
     $programArguments = @('--gui')
 } elseif ($VerifyGui) {
     $programArguments = @('--verify-gui')
@@ -71,7 +77,26 @@ if ($Gui) {
 
 $classOutputDirectory = Join-Path $PSScriptRoot 'build\classes'
 $mainClass = 'auk.sdt202.team4.app.RetentionRadarApp'
-$runtimeArguments = @(
+$javaFxArguments = @()
+if ($launchAdvisor) {
+    if (-not $JavaFxHome) {
+        throw 'Set JAVAFX_HOME to a JavaFX SDK directory, or pass -JavaFxHome. Use -Console for the terminal menu.'
+    }
+    $javaFxLib = Join-Path $JavaFxHome 'lib'
+    if (-not (Test-Path -LiteralPath (Join-Path $javaFxLib 'javafx.controls.jar'))) {
+        throw "JavaFX controls were not found in $javaFxLib. Pass the extracted SDK directory."
+    }
+    $javaFxLib = (Resolve-Path -LiteralPath $javaFxLib).Path
+    $javaFxArguments = @('--module-path', $javaFxLib, '--add-modules', 'javafx.controls')
+    $compilerPath = Join-Path (Split-Path -Parent $javaRuntimePath) 'javac.exe'
+    $advisorSource = Join-Path $PSScriptRoot 'advisor-src\auk\sdt202\team4\app\AdvisorApplication.java'
+    & $compilerPath @javaFxArguments --release 17 -encoding UTF-8 -cp $classOutputDirectory -d $classOutputDirectory $advisorSource
+    if ($LASTEXITCODE -ne 0) {
+        throw "Advisor View compilation failed (exit code $LASTEXITCODE)."
+    }
+    $mainClass = 'auk.sdt202.team4.app.AdvisorApplication'
+}
+$runtimeArguments = $javaFxArguments + @(
     '-Dfile.encoding=UTF-8'
     '-cp', $classOutputDirectory
     $mainClass

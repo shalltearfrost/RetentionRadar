@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class Watchlist {
-    private record Entry(String identifier, double probability,
+    record Entry(String identifier, double probability,
             String firstFeature, double firstContribution,
             String secondFeature, double secondContribution) {
     }
@@ -30,11 +30,16 @@ public final class Watchlist {
             throw new IllegalArgumentException("Threshold must be finite and between zero and one.");
         }
 
+        printEntries(rank(cohort, objective, weights, threshold), limit, threshold);
+    }
+
+    static List<Entry> rank(Cohort cohort, LogisticObjective objective,
+            double[] weights, double threshold) {
         List<Entry> entries = createEntries(cohort, objective, weights);
         entries.sort(Comparator.comparingDouble(Entry::probability).reversed()
                 .thenComparing(Entry::identifier));
         entries.removeIf(entry -> entry.probability() < threshold);
-        printEntries(entries, limit, threshold);
+        return List.copyOf(entries);
     }
 
     private static List<Entry> createEntries(Cohort cohort,

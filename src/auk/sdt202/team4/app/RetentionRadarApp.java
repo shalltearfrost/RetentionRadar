@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Scanner;
 
 public final class RetentionRadarApp {
@@ -48,7 +49,8 @@ public final class RetentionRadarApp {
             Cohort trainingCohort,
             Cohort testCohort,
             LogisticObjective objective,
-            OptimizerConfig optimizerConfig) {
+            OptimizerConfig optimizerConfig,
+            Map<String, String> studentNames) {
     }
 
     private RetentionRadarApp() {
@@ -204,7 +206,7 @@ public final class RetentionRadarApp {
     static TrainingSession createSyntheticSession() {
         System.out.println("\nSynthetic data: 600 fictional records, generation seed 202604.");
         Cohort cohort = SyntheticCohort.generate(SYNTHETIC_RECORD_COUNT, DATA_SEED);
-        return prepareTrainingSession("Synthetic demonstration", cohort);
+        return prepareTrainingSession("Synthetic demonstration", cohort, Map.of());
     }
 
     static TrainingSession createRealSession(Path csvPath) throws IOException {
@@ -218,10 +220,13 @@ public final class RetentionRadarApp {
                 "Academic features are end-of-first-semester measurements; second-semester variables are excluded.");
         System.out.println(
                 "Resolved Dropout/Graduate outcomes only: probabilities are conditional on this selected cohort.");
-        return prepareTrainingSession("UCI first-semester selected cohort", loadedCohort.cohort());
+        String cohortName = csvPath.toAbsolutePath().normalize().equals(DEFAULT_CSV.toAbsolutePath().normalize())
+                ? "UCI first-semester selected cohort" : csvPath.getFileName().toString();
+        return prepareTrainingSession(cohortName, loadedCohort.cohort(), loadedCohort.studentNames());
     }
 
-    private static TrainingSession prepareTrainingSession(String name, Cohort rawCohort) {
+    private static TrainingSession prepareTrainingSession(
+            String name, Cohort rawCohort, Map<String, String> studentNames) {
         Split dataSplit = DataSplit.stratified(rawCohort, TEST_FRACTION, DATA_SEED);
         Standardizer standardizer = Standardizer.fit(dataSplit.training().features());
 
@@ -238,7 +243,7 @@ public final class RetentionRadarApp {
                 TRAINING_HISTORY_STRIDE);
 
         printDataPreparation(trainingCohort, testCohort, objective, optimizerConfig);
-        return new TrainingSession(name, trainingCohort, testCohort, objective, optimizerConfig);
+        return new TrainingSession(name, trainingCohort, testCohort, objective, optimizerConfig, studentNames);
     }
 
     private static Cohort standardizeCohort(Cohort rawCohort, Standardizer standardizer) {
